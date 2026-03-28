@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pengaturan Akun - LEODRA</title>
+    
+    <!-- FIX: Script Anti-Error ResizeObserver -->
+    <script>
+      const _originalError = console.error;
+      console.error = (...args) => {
+        if (/ResizeObserver loop/.test(args[0])) return;
+        _originalError.apply(console, args);
+      };
+      window.addEventListener('error', e => {
+        if (e.message === 'ResizeObserver loop limit exceeded') {
+          e.stopImmediatePropagation();
+        }
+      });
+    </script>
+
+    <!-- Memuat Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=Merriweather:wght@300;400;700;900&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Gaya Global & Font Khusus Header */
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #f8fafc; 
+            color: #334155; 
+            margin: 0;
+            padding: 0;
+        }
+        
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 0; } /* Sisi tajam */
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .font-merriweather { font-family: 'Merriweather', serif; }
+
+        /* Responsive Zoom adjustment for large screens only */
+        @media screen and (min-width: 1280px) { body { zoom: 0.8; } }
+        
+        /* Margin top to clear fixed header */
+        main { margin-top: 6rem !important; }
+        @media screen and (min-width: 768px) { main { margin-top: 7rem !important; } }
+        
+        /* Sidebar Animasi & Collapse */
+        #desktop-sidebar { 
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+            overflow-x: hidden; 
+            white-space: nowrap; 
+        }
+        #desktop-sidebar.is-collapsed { width: 5.5rem; }
+        #desktop-sidebar.is-collapsed:hover { width: 16rem; box-shadow: 4px 0 24px rgba(0,0,0,0.08); }
+        
+        #desktop-sidebar.is-collapsed:not(:hover) a.flex,
+        #desktop-sidebar.is-collapsed:not(:hover) button.flex {
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            justify-content: center !important;
+        }
+
+        .sidebar-text { 
+            transition: opacity 0.2s, max-width 0.3s; 
+            max-width: 200px; 
+            overflow: hidden; 
+            display: inline-block;
+            vertical-align: middle;
+        }
+        #desktop-sidebar.is-collapsed:not(:hover) .sidebar-text { opacity: 0; max-width: 0; }
+        #desktop-sidebar.is-collapsed:not(:hover) .sidebar-icon-margin { margin-right: 0; }
+        .sidebar-icon-margin { transition: margin-right 0.3s; margin-right: 0.75rem; }
+        
+        #toggle-sidebar-btn { transition: transform 0.3s; }
+        #desktop-sidebar.is-collapsed:not(:hover) #toggle-sidebar-btn { transform: rotate(180deg); }
+        
+        #main-wrapper { transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        /* Form Controls Custom */
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0; /* Tajam sesuai tema */
+            background-color: #f8fafc;
+            transition: all 0.2s;
+            outline: none;
+        }
+        .form-input:focus {
+            border-color: #3b82f6;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+        }
+        
+        /* Modal Pop-up Glow effect */
+        .modal-glow {
+            box-shadow: 0 0 40px -10px rgba(255, 255, 255, 0.3), 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- ▼▼▼ HEADER UTAMA LEODRA ▼▼▼ -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-gray-200 fixed top-0 w-full z-50 transition-all duration-300 h-20 md:h-24">
+        <div class="w-full h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
+            
+            <!-- 1. LOGO (KIRI) -->
+            <div class="flex items-center flex-shrink-0 cursor-pointer" onclick="window.location.href='index.html'">
+                <span class="font-light text-xl md:text-2xl tracking-widest text-black font-merriweather">LEODRA</span>
+            </div>
+
+            <!-- 2. INDIKATOR WAKTU & TANGGAL (TENGAH) -->
+            <div class="flex-1 flex flex-col justify-center items-center px-1 overflow-hidden">
+                <span id="headerRealTimeClock" class="text-red-600 font-medium text-[11px] sm:text-[12px] md:text-sm tracking-wide leading-none whitespace-nowrap mb-0.5" style="font-family: 'Inter', sans-serif;">
+                    --:--:--
+                </span>
+                <span id="headerRealTimeDate" class="text-black font-light text-[9px] sm:text-[10px] md:text-xs tracking-wide leading-none whitespace-nowrap truncate max-w-full" style="font-family: 'Inter', sans-serif;">
+                    -- -- ----
+                </span>
+            </div>
+
+            <!-- 3. AREA KANAN (USER & MENU MOBILE) -->
+            <div class="flex items-center justify-end gap-2 md:gap-4 flex-shrink-0 min-w-[60px]">
+                <!-- Desktop User Info -->
+                <div class="hidden md:flex items-center gap-4">
+                    <div class="text-right">
+                        <!-- Teks Nama Di Desktop (Font Merriweather Eksklusif) -->
+                        <p id="desktop-user-info" class="text-sm font-light tracking-wide text-gray-900 leading-tight font-merriweather">Loading...</p>
+                        <div class="flex items-center justify-end gap-1.5 mt-1">
+                            <div class="w-1.5 h-1.5 rounded-none bg-green-500 animate-pulse"></div>
+                            <span class="text-[10px] text-green-600 font-bold tracking-wider uppercase">Online</span>
+                        </div>
+                    </div>
+                    <!-- Foto Profil Desktop -->
+                    <img id="desktop-user-avatar" src="https://ui-avatars.com/api/?name=Guest&background=0f172a&color=fff" alt="Profil User" class="w-10 h-10 rounded-full object-cover border border-gray-200 shadow-sm flex-shrink-0">
+                </div>
+                
+                <!-- TOMBOL HAMBURGER & CLOSE (DIJADIKAN SATU DENGAN ANIMASI) -->
+                <button onclick="toggleMenu()" id="mobile-menu-btn" class="md:hidden p-2 text-gray-600 hover:bg-gray-100 rounded-none transition-colors relative w-10 h-10 flex items-center justify-center overflow-hidden" aria-label="Toggle Menu">
+                    <span id="icon-menu" class="absolute transition-all duration-300 transform scale-100 rotate-0 opacity-100 flex items-center justify-center w-full h-full">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </span>
+                    <span id="icon-close" class="absolute transition-all duration-300 transform scale-0 -rotate-90 opacity-0 flex items-center justify-center w-full h-full text-rose-600">
+                        <i data-lucide="x" class="w-7 h-7"></i>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ▼▼▼ MENU MOBILE (OVERLAY - CLEAN & MINIMALIST) ▼▼▼ -->
+    <div id="mobile-menu" class="fixed inset-0 bg-white/90 backdrop-blur-md z-[40] transform translate-x-full transition-transform duration-400 ease-in-out md:hidden flex flex-col pt-20 pb-4 overflow-y-auto">
+        
+        <!-- Bagian Info Akun (Jarak padding atas dan bawah disamakan agar presisi) -->
+        <div class="px-6 py-4 border-b border-slate-200 flex items-center gap-3 flex-shrink-0">
+            <img id="mobile-user-avatar" src="https://ui-avatars.com/api/?name=Guest&background=0f172a&color=fff" alt="Profil User" class="w-11 h-11 rounded-full object-cover border border-slate-200 shadow-sm flex-shrink-0">
+            <div class="overflow-hidden w-full">
+                <!-- REQ: Font standar (sans-serif), ukuran minimalis tapi tegas -->
+                <p id="mobile-user-name" class="text-[14px] font-sans font-bold text-slate-900 leading-tight tracking-wide truncate">Guest</p>
+                <p id="mobile-user-email" class="text-[11px] font-sans text-slate-500 font-medium tracking-wide truncate mt-0.5">Belum login</p>
+                <div class="flex items-center gap-1.5 mt-1">
+                    <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                    <span class="text-[8px] text-emerald-600 font-bold uppercase tracking-wider">Online</span>
+                    <span class="text-slate-300 mx-1 text-[8px]">•</span>
+                    <span id="mobile-user-time" class="text-[8px] text-slate-400 font-mono uppercase tracking-wider">-</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bagian Navigasi (Dibuat Rapat, Teks Kecil tapi Tegas/Semibold) -->
+        <div class="flex-1 overflow-y-auto px-6 py-2 flex flex-col w-full">
+            <ul class="flex flex-col w-full text-left">
+                <li class="border-b border-slate-100">
+                    <a href="index.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors">
+                        <span>Home</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300"></i>
+                    </a>
+                </li>
+                <li class="border-b border-slate-100">
+                    <a href="login.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors">
+                        <span>Login</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300"></i>
+                    </a>
+                </li>
+                <li class="border-b border-slate-100">
+                    <a href="beranda.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors">
+                        <span>Beranda Trader</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300"></i>
+                    </a>
+                </li>
+                <li class="border-b border-slate-100">
+                    <a href="berandaanalis.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors">
+                        <span>Beranda Analis</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300"></i>
+                    </a>
+                </li>
+                <li class="border-b border-slate-100">
+                    <a href="edukasi.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors">
+                        <span>Education for Student</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300"></i>
+                    </a>
+                </li>
+                <li class="border-b border-slate-100">
+                    <a href="topanalisdantrader.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors">
+                        <span>Top Analis Dan Trader</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300"></i>
+                    </a>
+                </li>
+                <li class="border-b border-slate-100">
+                    <a href="investasi.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors">
+                        <span>Investasi</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300"></i>
+                    </a>
+                </li>
+                <li class="border-b border-slate-100">
+                    <a href="backtest.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors">
+                        <span>Backtest</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300"></i>
+                    </a>
+                </li>
+                <li class="border-b border-slate-100">
+                    <a href="langganan.html" class="flex items-center justify-between py-2.5 text-[13px] text-slate-700 hover:text-black font-semibold transition-colors">
+                        <span>Langganan</span> <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-300"></i>
+                    </a>
+                </li>
+                
+                <!-- MENU AKTIF MOBILE: PENGATURAN -->
+                <li class="border-b border-black">
+                    <a href="pengaturan.html" class="flex items-center justify-between py-2.5 text-[13px] text-black font-bold transition-colors">
+                        <span>Pengaturan</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-black"></i>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Tombol Logout -->
+        <div class="px-6 mt-4 pb-2 flex-shrink-0">
+            <button onclick="logout()" class="w-full py-3 text-black bg-slate-100 hover:bg-slate-200 transition-colors text-[13px] font-semibold rounded-xl flex items-center justify-center gap-2 shadow-sm">
+                Keluar Sesi
+            </button>
+        </div>
+    </div>
+
+    <!-- ▼▼▼ SIDEBAR DESKTOP (KIRI) ▼▼▼ -->
+    <aside id="desktop-sidebar" class="fixed left-0 top-24 bottom-0 w-64 bg-white border-r border-slate-200 z-40 hidden md:flex flex-col py-4 group">
+        <nav class="flex-1 px-4 space-y-2 overflow-y-auto">
+            <div class="flex items-center justify-between px-2 mb-4">
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest sidebar-text">Menu Navigasi</p>
+                <button onclick="toggleSidebarCollapse()" id="toggle-sidebar-btn" class="p-1 rounded-none text-slate-400 hover:text-[#14213d] hover:bg-slate-100 transition-colors">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+            </div>
+            
+            <a href="index.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-all duration-300">
+                <i data-lucide="home" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Home</span>
+            </a>
+            <a href="login.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-all duration-300">
+                <i data-lucide="log-in" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Login</span>
+            </a>
+            <a href="beranda.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-all duration-300">
+                <i data-lucide="layout-dashboard" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Beranda Trader</span>
+            </a>
+            <a href="berandaanalis.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-all duration-300">
+                <i data-lucide="activity" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Beranda Analis</span>
+            </a>
+            <a href="edukasi.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-all duration-300">
+                <i data-lucide="graduation-cap" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Education for Student</span>
+            </a>
+            <a href="topanalisdantrader.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-all duration-300">
+                <i data-lucide="award" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Top Analis Dan Trader</span>
+            </a>
+            <a href="investasi.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-all duration-300">
+                <i data-lucide="trending-up" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Investasi</span>
+            </a>
+            <a href="backtest.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-all duration-300">
+                <i data-lucide="history" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Backtest</span>
+            </a>
+            <a href="langganan.html" class="flex items-center px-4 py-2 text-[14px] font-medium text-slate-500 hover:text-[#14213d] hover:bg-[#14213d]/10 rounded-none transition-all duration-300">
+                <i data-lucide="credit-card" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Langganan</span>
+            </a>
+            
+            <!-- MENU AKTIF SIDEBAR: PENGATURAN -->
+            <a href="pengaturan.html" class="flex items-center px-4 py-2 text-[14px] font-medium rounded-none bg-[#14213d] text-white shadow-md shadow-slate-200 transition-all duration-300 mt-2">
+                <i data-lucide="settings" class="w-[18px] h-[18px] text-white flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Pengaturan</span>
+            </a>
+        </nav>
+        
+        <div class="px-4 pb-2 mt-auto">
+            <div class="h-px bg-slate-100 w-full mb-3"></div>
+            <button onclick="logout()" class="w-full flex items-center px-4 py-2.5 text-[14px] font-medium rounded-none text-rose-600 hover:bg-rose-50 transition-all duration-300 mb-3">
+                <i data-lucide="log-out" class="w-[18px] h-[18px] flex-shrink-0 sidebar-icon-margin"></i>
+                <span class="sidebar-text">Logout</span>
+            </button>
+            <p class="text-[10px] text-slate-400 font-medium text-center w-full sidebar-text">© 2026 LEODRA</p>
+        </div>
+    </aside>
+
+    <!-- ▼▼▼ WRAPPER UNTUK KONTEN UTAMA ▼▼▼ -->
+    <div id="main-wrapper" class="md:ml-64 w-full md:w-[calc(100%-16rem)] flex-grow flex flex-col transition-all duration-300 relative">
+        <main class="flex-grow max-w-[600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 w-full mb-10">
+            
+            <div class="text-left mb-6 border-b border-slate-200 pb-3">
+                <h1 class="text-sm font-bold text-gray-900 mb-1 uppercase tracking-widest">Pengaturan Akun</h1>
+                <p class="text-[11px] text-gray-500">Kelola informasi dan preferensi akun.</p>
+            </div>
+
+            <!-- Profil Ringkas -->
+            <div class="flex items-center gap-4 mb-8 bg-white p-4 border border-slate-200 shadow-sm rounded-none">
+                <img id="setting-user-avatar" src="https://ui-avatars.com/api/?name=Guest&background=0f172a&color=fff" alt="Avatar" class="w-14 h-14 rounded-none border border-slate-200 object-cover shrink-0">
+                <div>
+                    <p id="setting-user-name" class="text-sm font-bold text-gray-900">Loading...</p>
+                    <p id="setting-user-email" class="text-[11px] text-gray-500 mt-0.5">Loading...</p>
+                </div>
+            </div>
+
+            <!-- ▼▼▼ STATUS LEVEL AKUN ▼▼▼ -->
+            <div class="mb-8 pt-2 border-t border-slate-200">
+                <h2 class="text-xs font-bold text-gray-900 mb-3 mt-2 uppercase tracking-wider border-b border-slate-100 pb-2">Status Level Akun</h2>
+                <div class="flex flex-col gap-3">
+                    
+                    <!-- Blok Level Trader -->
+                    <div class="bg-white border border-slate-200 p-4 flex items-center justify-between shadow-sm rounded-none hover:border-black transition-colors group cursor-pointer" onclick="openLevelModal('trader')">
+                        <div class="flex items-center gap-4">
+                            <!-- Icon Vector tanpa kotak pembungkus (Sesuai dengan Pop Up) -->
+                            <div class="shrink-0 flex items-center justify-center group-hover:scale-110 transition-transform duration-500 text-[#CD7F32] ml-1">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8 drop-shadow-sm">
+                                    <path d="M12 3L4 20h16L12 3z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Level Trader</p>
+                                <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Initiate <span class="text-[10px] text-slate-400 font-normal normal-case ml-1">Lv. 1</span></h3>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-center shrink-0 pl-3">
+                            <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400 group-hover:text-black transition-colors"></i>
+                        </div>
+                    </div>
+
+                    <!-- Blok Level Analis -->
+                    <div class="bg-white border border-slate-200 p-4 flex items-center justify-between shadow-sm rounded-none hover:border-black transition-colors group cursor-pointer" onclick="openLevelModal('analis')">
+                        <div class="flex items-center gap-4">
+                            <!-- Icon Vector tanpa kotak pembungkus (Sesuai dengan Pop Up) -->
+                            <div class="shrink-0 flex items-center justify-center group-hover:scale-110 transition-transform duration-500 text-[#CD7F32] ml-1">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8 drop-shadow-sm">
+                                    <path d="M12 3L4 20h16L12 3z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">Level Analis</p>
+                                <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider">Observer <span class="text-[10px] text-slate-400 font-normal normal-case ml-1">Lv. 1</span></h3>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-center shrink-0 pl-3">
+                            <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400 group-hover:text-black transition-colors"></i>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+
+            <!-- Form Username -->
+            <div class="space-y-4 mb-8 pt-4 border-t border-slate-200">
+                <h2 class="text-xs font-bold text-gray-900 mb-3 uppercase tracking-wider border-b border-slate-100 pb-2">Identitas Trading</h2>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1.5 uppercase">Username Analis</label>
+                    <input type="text" class="form-input text-xs" placeholder="Masukkan username analis...">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1.5 uppercase">Username Trader</label>
+                    <input type="text" class="form-input text-xs" placeholder="Masukkan username trader...">
+                </div>
+                <div class="pt-2">
+                    <button class="bg-[#14213d] text-white text-[11px] font-bold px-5 py-2 hover:bg-[#1f335c] transition-colors shadow-sm uppercase tracking-wider">Simpan Username</button>
+                </div>
+            </div>
+
+            <!-- Preferensi Akun MT4 -->
+            <div class="mb-8 pt-2 border-t border-slate-200">
+                <h2 class="text-xs font-bold text-gray-900 mb-3 mt-4 uppercase tracking-wider border-b border-slate-100 pb-2">Preferensi Akun MT4</h2>
+                <div class="bg-white p-5 border border-slate-200 shadow-sm space-y-4 rounded-none">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 mb-1.5 uppercase tracking-widest">Akun MT4 - Beranda Trader</label>
+                        <div class="relative">
+                            <select class="form-input text-xs cursor-pointer appearance-none">
+                                <option value="">Pilih Akun Trading...</option>
+                                <option value="101010">101010 - Akun Standard</option>
+                                <option value="202020">202020 - Akun ECN</option>
+                                <option value="303030">303030 - Akun Zero</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500"><i data-lucide="chevron-down" class="w-4 h-4"></i></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 mb-1.5 uppercase tracking-widest">Akun MT4 - Beranda Analis</label>
+                        <div class="relative">
+                            <select class="form-input text-xs cursor-pointer appearance-none">
+                                <option value="">Pilih Akun Trading...</option>
+                                <option value="101010">101010 - Akun Standard</option>
+                                <option value="202020">202020 - Akun ECN</option>
+                                <option value="303030">303030 - Akun Zero</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500"><i data-lucide="chevron-down" class="w-4 h-4"></i></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 mb-1.5 uppercase tracking-widest">Akun MT4 - System Investor</label>
+                        <div class="relative">
+                            <select class="form-input text-xs cursor-pointer appearance-none">
+                                <option value="">Pilih Akun Trading...</option>
+                                <option value="101010">101010 - Akun Standard</option>
+                                <option value="202020">202020 - Akun ECN</option>
+                                <option value="303030">303030 - Akun Zero</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500"><i data-lucide="chevron-down" class="w-4 h-4"></i></div>
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <button class="bg-[#14213d] text-white text-[11px] font-bold px-6 py-2.5 hover:bg-[#1f335c] transition-all shadow-sm uppercase tracking-widest w-full text-center rounded-none">
+                            Simpan Preferensi Akun
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manajemen Pendaftaran -->
+            <div class="mb-8 pt-2 border-t border-slate-200">
+                <h2 class="text-xs font-bold text-gray-900 mb-3 mt-4 uppercase tracking-wider border-b border-slate-100 pb-2">Manajemen Pendaftaran</h2>
+                <div class="bg-white p-6 border border-slate-200 shadow-sm flex flex-col items-center text-center rounded-none relative">
+                    <div class="w-14 h-14 bg-slate-50 rounded-none border border-slate-200 flex items-center justify-center mb-4 text-[#14213d]">
+                        <i data-lucide="user-plus" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-gray-900 mb-2">Buka Akun Trading Baru</h3>
+                    <p class="text-[11px] text-slate-500 mb-6 max-w-sm leading-relaxed">
+                        Daftarkan akun MT4 baru Anda hari ini untuk mulai menggunakan seluruh fasilitas dan layanan trading dari platform LEODRA.
+                    </p>
+                    <button class="bg-blue-600 text-white text-[11px] font-bold px-8 py-3 hover:bg-blue-700 transition-all shadow-sm uppercase tracking-widest border border-blue-700 w-full sm:w-auto rounded-none">
+                        Daftar Akun Sekarang
+                    </button>
+                </div>
+            </div>
+
+            <!-- Layanan Finansial & Dukungan -->
+            <div class="mb-8 pt-2 border-t border-slate-200">
+                <h2 class="text-xs font-bold text-gray-900 mb-3 mt-4 uppercase tracking-wider border-b border-slate-100 pb-2">Layanan Finansial & Dukungan</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Deposit -->
+                    <div class="bg-white p-5 border border-slate-200 shadow-sm flex flex-col items-center text-center rounded-none hover:border-slate-800 transition-colors">
+                        <div class="w-10 h-10 bg-slate-50 border border-slate-200 flex items-center justify-center mb-3 text-slate-800">
+                            <i data-lucide="wallet" class="w-4 h-4"></i>
+                        </div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-gray-900 mb-2">Deposit</h3>
+                        <p class="text-[10px] text-slate-500 mb-4 leading-relaxed flex-grow">Top-up saldo akun trading Anda dengan berbagai metode pembayaran instan.</p>
+                        <button class="bg-slate-900 text-white border border-slate-900 text-[10px] font-bold px-4 py-2 hover:bg-slate-800 transition-colors uppercase tracking-widest w-full">Deposit</button>
+                    </div>
+                    
+                    <!-- Tarik -->
+                    <div class="bg-white p-5 border border-slate-200 shadow-sm flex flex-col items-center text-center rounded-none hover:border-slate-800 transition-colors">
+                        <div class="w-10 h-10 bg-slate-50 border border-slate-200 flex items-center justify-center mb-3 text-slate-800">
+                            <i data-lucide="banknote" class="w-4 h-4"></i>
+                        </div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-gray-900 mb-2">Tarik Dana</h3>
+                        <p class="text-[10px] text-slate-500 mb-4 leading-relaxed flex-grow">Proses penarikan profit ke rekening bank Anda secara aman dan efisien.</p>
+                        <button class="bg-white text-slate-900 border border-slate-900 text-[10px] font-bold px-4 py-2 hover:bg-slate-50 transition-colors uppercase tracking-widest w-full">Tarik Dana</button>
+                    </div>
+
+                    <!-- Hubungi Kami -->
+                    <div class="bg-white p-5 border border-slate-200 shadow-sm flex flex-col items-center text-center rounded-none hover:border-slate-800 transition-colors">
+                        <div class="w-10 h-10 bg-slate-50 border border-slate-200 flex items-center justify-center mb-3 text-slate-800">
+                            <i data-lucide="headset" class="w-4 h-4"></i>
+                        </div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-gray-900 mb-2">Hubungi Kami</h3>
+                        <p class="text-[10px] text-slate-500 mb-4 leading-relaxed flex-grow">Layanan bantuan profesional kami siap membantu kendala Anda 24/7.</p>
+                        <button class="bg-slate-100 text-slate-800 border border-slate-200 text-[10px] font-bold px-4 py-2 hover:bg-slate-200 transition-colors uppercase tracking-widest w-full">Live Chat</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Benefit Member Premium -->
+            <div class="mb-8">
+                <h2 class="text-xs font-bold text-gray-900 mb-3 uppercase tracking-wider border-b border-slate-100 pb-2">Benefit Member Premium</h2>
+                <div class="bg-white border border-slate-200 shadow-sm p-6 relative overflow-hidden rounded-none">
+                    <!-- Watermark Icon Monokrom Sederhana -->
+                    <div class="absolute -right-8 -top-8 opacity-[0.03] pointer-events-none">
+                        <i data-lucide="shield-check" class="w-48 h-48 text-black"></i>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 relative z-10">
+                        <div class="flex items-start gap-3">
+                            <div class="mt-0.5 bg-slate-50 border border-slate-200 p-1.5 rounded-none flex-shrink-0">
+                                <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-slate-800"></i>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-wide text-slate-900">Analitik & Probabilitas Premium</p>
+                                <p class="text-[10px] text-slate-500 mt-1 leading-relaxed">Akses penuh ke data metrik trading mendalam untuk akurasi posisi pasar Anda.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="mt-0.5 bg-slate-50 border border-slate-200 p-1.5 rounded-none flex-shrink-0">
+                                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-slate-800"></i>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-wide text-slate-900">Integrasi Backtest Excel</p>
+                                <p class="text-[10px] text-slate-500 mt-1 leading-relaxed">Pengujian strategi instan yang terhubung langsung dengan manajemen rasio risiko.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="mt-0.5 bg-slate-50 border border-slate-200 p-1.5 rounded-none flex-shrink-0">
+                                <i data-lucide="zap" class="w-3.5 h-3.5 text-slate-800"></i>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-wide text-slate-900">Sinyal Trading Algoritmik</p>
+                                <p class="text-[10px] text-slate-500 mt-1 leading-relaxed">Notifikasi *real-time* dari sistem AI kami yang mengidentifikasi momentum pasar paling akurat.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="mt-0.5 bg-slate-50 border border-slate-200 p-1.5 rounded-none flex-shrink-0">
+                                <i data-lucide="calculator" class="w-3.5 h-3.5 text-slate-800"></i>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-wide text-slate-900">Kalkulator Risiko Dinamis</p>
+                                <p class="text-[10px] text-slate-500 mt-1 leading-relaxed">Hitung ukuran lot dan batasan potensi kerugian harian secara presisi sebelum masuk ke pasar.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="mt-0.5 bg-slate-50 border border-slate-200 p-1.5 rounded-none flex-shrink-0">
+                                <i data-lucide="book-open" class="w-3.5 h-3.5 text-slate-800"></i>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-wide text-slate-900">Jurnal Trading Otomatis</p>
+                                <p class="text-[10px] text-slate-500 mt-1 leading-relaxed">Rekapitulasi riwayat transaksi yang terintegrasi langsung dengan evaluasi performa mingguan.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pusat Informasi (Diperluas, Detail, & Terstruktur) -->
+            <div class="space-y-2 mb-10">
+                <h2 class="text-xs font-bold text-gray-900 mb-3 uppercase tracking-wider border-b border-slate-100 pb-2">Pusat Informasi & Panduan Platform</h2>
+                
+                <!-- 1. Konsep Ekosistem LEODRA -->
+                <details class="group bg-white border border-slate-200 cursor-pointer rounded-none">
+                    <summary class="text-[11px] font-bold p-3.5 text-slate-800 hover:bg-slate-50 list-none flex justify-between items-center uppercase tracking-wide transition-colors">
+                        <div class="flex items-center gap-2"><i data-lucide="globe" class="w-4 h-4 text-slate-400"></i> Konsep Ekosistem LEODRA</div>
+                        <i data-lucide="chevron-down" class="w-4 h-4 group-open:rotate-180 transition-transform"></i>
+                    </summary>
+                    <div class="p-4 pt-0 text-[10px] text-slate-600 leading-relaxed border-t border-slate-100 mt-1 space-y-3 bg-slate-50/50">
+                        <p><strong class="text-slate-800">Konsep Dasar:</strong><br>
+                        LEODRA adalah platform analitik dan manajemen eksekusi trading yang mengusung konsep transparansi absolut. Kami menghilangkan unsur tebak-tebakan dengan sistem pencatatan "Kotak Hitam" (Black Box) yang tidak dapat dimanipulasi oleh pihak manapun.</p>
+                        
+                        <p><strong class="text-slate-800">Mekanisme Tiga Pilar:</strong></p>
+                        <ul class="list-disc pl-5 space-y-1.5">
+                            <li><strong>Pilar 1 (Analis):</strong> Bertugas murni menyediakan riset teknikal/fundamental (titik Entry, Stop Loss, Take Profit) tanpa perlu mengelola dana investor. Mereka dibayar melalui sistem Langganan Bulanan (Subscription).</li>
+                            <li><strong>Pilar 2 (Master Trader):</strong> Eksekutor pasar riil. Mereka menautkan akun MT4 ke Leodra, melakukan trading dengan strategi mereka, dan membiarkan sistem Leodra mencatat performa ROI secara otomatis. Mereka dibayar dari Bagi Hasil (Profit Sharing).</li>
+                            <li><strong>Pilar 3 (Investor/Copier):</strong> Pengguna pasif yang mengalokasikan modal. Investor dapat membaca data statistik Analis dan Trader yang telah divalidasi LEODRA, lalu memutuskan untuk berlangganan sinyal atau mengaktifkan fitur Copytrade.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <!-- 2. Mekanisme Beranda Analis -->
+                <details class="group bg-white border border-slate-200 cursor-pointer rounded-none">
+                    <summary class="text-[11px] font-bold p-3.5 text-slate-800 hover:bg-slate-50 list-none flex justify-between items-center uppercase tracking-wide transition-colors">
+                        <div class="flex items-center gap-2"><i data-lucide="bar-chart-2" class="w-4 h-4 text-slate-400"></i> Mekanisme Beranda Analis (Sinyal)</div>
+                        <i data-lucide="chevron-down" class="w-4 h-4 group-open:rotate-180 transition-transform"></i>
+                    </summary>
+                    <div class="p-4 pt-0 text-[10px] text-slate-600 leading-relaxed border-t border-slate-100 mt-1 space-y-3 bg-slate-50/50">
+                        <p><strong class="text-slate-800">Konsep Dasar:</strong><br>
+                        Ruang khusus bagi para analis pasar untuk menerbitkan sinyal (Rencana Trading) dan membiarkan sistem LEODRA yang menguji akurasi sinyal tersebut di pasar riil secara otomatis.</p>
+                        
+                        <p><strong class="text-slate-800">Alur Kerja (Step-by-Step):</strong></p>
+                        <ol class="list-decimal pl-5 space-y-1.5">
+                            <li><strong>Tahap Input (Status: PENDING):</strong> Analis memasukkan parameter aset (misal: XAUUSD), arah (BUY/SELL), harga Entry, batas Stop Loss (SL), target Take Profit (TP), dan batas kadaluarsa sinyal.</li>
+                            <li><strong>Tahap Eksekusi (Status: RUNNING):</strong> Begitu harga pasar menyentuh harga Entry yang ditetapkan, LEODRA akan mengubah status sinyal menjadi *Running*. Sinyal yang tidak tersentuh hingga batas waktu akan menjadi *Expired*.</li>
+                            <li><strong>Tahap Validasi (Status: PROFIT/LOSS):</strong> Jika harga menyentuh TP, sistem mencatatnya sebagai Win (+Pips). Jika menyentuh SL, dicatat sebagai Loss (-Pips). <strong>Analis dilarang menghapus atau mengubah parameter saat sinyal sudah Running/Selesai.</strong></li>
+                            <li><strong>Pembentukan Peringkat:</strong> Dari akumulasi sinyal tersebut, sistem menghitung <em>Win Rate</em> dan <em>Risk:Reward Ratio</em> harian untuk menentukan apakah analis berhak masuk ke Papan Peringkat (Top 30 Analis).</li>
+                        </ol>
+                    </div>
+                </details>
+
+                <!-- 3. Mekanisme Beranda Trader -->
+                <details class="group bg-white border border-slate-200 cursor-pointer rounded-none">
+                    <summary class="text-[11px] font-bold p-3.5 text-slate-800 hover:bg-slate-50 list-none flex justify-between items-center uppercase tracking-wide transition-colors">
+                        <div class="flex items-center gap-2"><i data-lucide="trending-up" class="w-4 h-4 text-slate-400"></i> Mekanisme Beranda Trader (Copytrade)</div>
+                        <i data-lucide="chevron-down" class="w-4 h-4 group-open:rotate-180 transition-transform"></i>
+                    </summary>
+                    <div class="p-4 pt-0 text-[10px] text-slate-600 leading-relaxed border-t border-slate-100 mt-1 space-y-3 bg-slate-50/50">
+                        <p><strong class="text-slate-800">Konsep Dasar:</strong><br>
+                        Sistem pelacakan portofolio *real-time* yang menarik data trading langsung dari terminal MetaTrader (MT4/MT5) milik Master Trader untuk di-copy oleh Investor.</p>
+                        
+                        <p><strong class="text-slate-800">Alur Kerja (Step-by-Step):</strong></p>
+                        <ol class="list-decimal pl-5 space-y-1.5">
+                            <li><strong>Integrasi API (Binding Akun):</strong> Trader mendaftarkan nomor akun, password investor (read-only), dan nama server broker. LEODRA melakukan sinkronisasi data awal.</li>
+                            <li><strong>Operasional Trading:</strong> Master Trader berdagang seperti biasa di HP/PC mereka menggunakan aplikasi MT4. Sistem LEODRA berjalan di *background* untuk membaca setiap open/close posisi dalam waktu milidetik.</li>
+                            <li><strong>Proses Copy (Pihak Investor):</strong> Saat Master membuka Lot 1.0 (modal $10,000) dan Investor menyalin dengan modal $1,000, maka sistem otomatis membuka posisi Lot 0.1 di akun Investor (Proporsional Otomatis).</li>
+                            <li><strong>Metrik Kinerja:</strong> Setiap hari Sabtu, sistem merekap ROI Mingguan, *Maximum Drawdown* (resiko kerugian terbesar), dan mencoret Trader yang melanggar batas resiko maksimal dari papan *Leaderboard*.</li>
+                        </ol>
+                    </div>
+                </details>
+
+                <!-- 4. Sistem Langganan & LeodraPay -->
+                <details class="group bg-white border border-slate-200 cursor-pointer rounded-none">
+                    <summary class="text-[11px] font-bold p-3.5 text-slate-800 hover:bg-slate-50 list-none flex justify-between items-center uppercase tracking-wide transition-colors">
+                        <div class="flex items-center gap-2"><i data-lucide="wallet" class="w-4 h-4 text-slate-400"></i> Pembayaran, Fee & LeodraPay</div>
+                        <i data-lucide="chevron-down" class="w-4 h-4 group-open:rotate-180 transition-transform"></i>
+                    </summary>
+                    <div class="p-4 pt-0 text-[10px] text-slate-600 leading-relaxed border-t border-slate-100 mt-1 space-y-3 bg-slate-50/50">
+                        <p><strong class="text-slate-800">Konsep Dasar:</strong><br>
+                        LeodraPay adalah dompet digital internal tertutup (Escrow) yang menjembatani semua transaksi finansial demi memastikan keamanan pembayaran antara Pengguna, Analis, dan Trader.</p>
+                        
+                        <p><strong class="text-slate-800">Mekanisme Finansial:</strong></p>
+                        <ul class="list-disc pl-5 space-y-1.5">
+                            <li><strong>Deposit & Withdraw:</strong> Pengguna dapat mengisi saldo LeodraPay via QRIS Instan atau Virtual Account Bank. Penarikan dana (Withdrawal) ke rekening bank lokal diproses dalam estimasi 1x24 jam kerja.</li>
+                            <li><strong>Sistem Escrow (Biaya Analis):</strong> Saat pengguna berlangganan Analis (misal Rp 150rb/bln), dana tersebut akan ditahan oleh LeodraPay. Dana baru akan diteruskan ke saldo Analis pada akhir bulan jika layanan diberikan secara penuh tanpa pelanggaran.</li>
+                            <li><strong>High Water Mark (Biaya Trader):</strong> Potongan *Profit Sharing* (misal 20%) untuk Master Trader hanya ditarik jika akumulasi ekuitas pengguna mencapai titik tertinggi baru (Profit murni). Jika bulan ini rugi, Master tidak mendapat komisi bulan depan hingga kerugian tersebut tertutupi.</li>
+                            <li><strong>Sistem Auto-Renewal:</strong> Jika diaktifkan, sistem akan mengecek ketersediaan saldo LeodraPay pada H-1 masa berlaku habis untuk memperpanjang langganan secara instan agar pengguna tidak tertinggal momen trading.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <!-- 5. Sistem Level & Status VIP -->
+                <details class="group bg-white border border-slate-200 cursor-pointer rounded-none">
+                    <summary class="text-[11px] font-bold p-3.5 text-slate-800 hover:bg-slate-50 list-none flex justify-between items-center uppercase tracking-wide transition-colors">
+                        <div class="flex items-center gap-2"><i data-lucide="crown" class="w-4 h-4 text-slate-400"></i> Sistem Level & Pangkat VIP</div>
+                        <i data-lucide="chevron-down" class="w-4 h-4 group-open:rotate-180 transition-transform"></i>
+                    </summary>
+                    <div class="p-4 pt-0 text-[10px] text-slate-600 leading-relaxed border-t border-slate-100 mt-1 space-y-3 bg-slate-50/50">
+                        <p><strong class="text-slate-800">Konsep Dasar:</strong><br>
+                        Sistem Gamifikasi dan Loyalitas untuk menghargai perkembangan jam terbang pengguna serta konsistensi para analis di dalam ekosistem LEODRA.</p>
+                        
+                        <p><strong class="text-slate-800">Alur Peningkatan Level:</strong></p>
+                        <ul class="list-disc pl-5 space-y-1.5">
+                            <li><strong>Level Trader (Berdasarkan XP):</strong> Anda memulai di tingkat *Pemula*. XP (Experience Points) diperoleh dari aktivitas pasif (menyelesaikan modul edukasi, harian login) dan aktivitas aktif (berlangganan selama 30 hari penuh, menggunakan fitur backtest). Mencapai level tertinggi (*Grandmaster*) akan membuka lencana eksklusif di komunitas.</li>
+                            <li><strong>Level Analis (Berdasarkan Kinerja):</strong> Pangkat Analis murni dikendalikan oleh AI. Jika *Win Rate* di bawah 60% dalam 1 bulan, analis akan diturunkan ke pangkat *Junior*. Jika konsisten di atas 85%, analis akan dinaikkan ke *Diamond Elite* yang memungkinkan mereka menetapkan tarif langganan lebih tinggi.</li>
+                            <li><strong>Status Prestige VIP:</strong> Diperoleh otomatis jika Pengguna berlangganan layanan apapun selama minimal 3 bulan berturut-turut. Member VIP berhak atas diskon komisi layanan, tiket gratis webinar eksklusif bulanan, dan prioritas layanan Support.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <!-- 6. Kalkulator Risiko & Keuangan -->
+                <details class="group bg-white border border-slate-200 cursor-pointer rounded-none">
+                    <summary class="text-[11px] font-bold p-3.5 text-slate-800 hover:bg-slate-50 list-none flex justify-between items-center uppercase tracking-wide transition-colors">
+                        <div class="flex items-center gap-2"><i data-lucide="calculator" class="w-4 h-4 text-slate-400"></i> Kalkulator Risiko & Keuangan</div>
+                        <i data-lucide="chevron-down" class="w-4 h-4 group-open:rotate-180 transition-transform"></i>
+                    </summary>
+                    <div class="p-4 pt-0 text-[10px] text-slate-600 leading-relaxed border-t border-slate-100 mt-1 space-y-3 bg-slate-50/50">
+                        <p><strong class="text-slate-800">Konsep Dasar:</strong><br>
+                        Alat hitung matematis untuk mendesain ketahanan modal. Kami percaya trading bukan tentang menebak arah, melainkan tentang mengatur resiko kebangkrutan sekecil mungkin.</p>
+                        
+                        <p><strong class="text-slate-800">Mekanisme Penggunaan:</strong></p>
+                        <ol class="list-decimal pl-5 space-y-1.5">
+                            <li><strong>Position Sizing (Hitung Lot):</strong> Anda menginput total modal (Balance), persentase kerugian yang siap ditanggung (misal 1%), dan jarak Stop Loss (dalam Pips). Kalkulator akan memunculkan nilai Lot yang harus diisi di MT4 (misal: 0.15 Lot) agar kerugian tepat berada di angka 1% modal.</li>
+                            <li><strong>Risk to Reward Ratio (RR):</strong> Mengukur apakah sebuah transaksi layak diambil. Anda menginput harga Entry, SL, dan TP. Jika hasilnya di bawah rasio 1:2 (artinya potensi profit lebih kecil dari dua kali lipat resiko), indikator LEODRA akan menyarankan Anda untuk membatalkan rencana tersebut.</li>
+                            <li><strong>Pips Value Converter:</strong> Fitur teknis yang menghitung nilai mata uang per 1 pips pada pasangan aset yang rumit (seperti GBPJPY atau XAUUSD) disesuaikan dengan nilai tukar saat ini.</li>
+                        </ol>
+                    </div>
+                </details>
+
+                <!-- 7. Mesin Backtest & Simulasi Data -->
+                <details class="group bg-white border border-slate-200 cursor-pointer rounded-none">
+                    <summary class="text-[11px] font-bold p-3.5 text-slate-800 hover:bg-slate-50 list-none flex justify-between items-center uppercase tracking-wide transition-colors">
+                        <div class="flex items-center gap-2"><i data-lucide="history" class="w-4 h-4 text-slate-400"></i> Mesin Backtest & Simulasi</div>
+                        <i data-lucide="chevron-down" class="w-4 h-4 group-open:rotate-180 transition-transform"></i>
+                    </summary>
+                    <div class="p-4 pt-0 text-[10px] text-slate-600 leading-relaxed border-t border-slate-100 mt-1 space-y-3 bg-slate-50/50">
+                        <p><strong class="text-slate-800">Konsep Dasar:</strong><br>
+                        Fitur lab pengujian khusus di mana Anda dapat memeriksa ketahanan mental dan keampuhan strategi trading sebelum benar-benar menggunakan uang asli di pasar (Forward Testing).</p>
+                        
+                        <p><strong class="text-slate-800">Alur Pengujian:</strong></p>
+                        <ol class="list-decimal pl-5 space-y-1.5">
+                            <li><strong>Unduh & Input Data:</strong> Anda mengunduh <em>Template Excel CSV</em> dari Leodra. Anda melakukan simulasi trading di platform charting (seperti TradingView) lalu memasukkan hasil simulasi (Tanggal, Aset, Win/Loss, Pips) ke dalam file Excel tersebut.</li>
+                            <li><strong>Proses Render:</strong> Anda mengunggah ulang file Excel tersebut ke portal Backtest LEODRA. Sistem akan membaca algoritma angka dalam hitungan detik.</li>
+                            <li><strong>Ekstraksi Metrik:</strong> LEODRA akan otomatis menggambar Grafik Pertumbuhan Modal (Equity Curve). Sistem juga menampilkan laporan komprehensif seperti <em>Max Drawdown</em> (Penurunan terparah), Rentetan kekalahan terpanjang (<em>Consecutive Loss</em>), dan probabilitas sukses secara matematis.</li>
+                        </ol>
+                    </div>
+                </details>
+
+                <!-- 8. Pusat Edukasi & Pembelajaran -->
+                <details class="group bg-white border border-slate-200 cursor-pointer rounded-none">
+                    <summary class="text-[11px] font-bold p-3.5 text-slate-800 hover:bg-slate-50 list-none flex justify-between items-center uppercase tracking-wide transition-colors">
+                        <div class="flex items-center gap-2"><i data-lucide="graduation-cap" class="w-4 h-4 text-slate-400"></i> Pusat Edukasi & Modul Pembelajaran</div>
+                        <i data-lucide="chevron-down" class="w-4 h-4 group-open:rotate-180 transition-transform"></i>
+                    </summary>
+                    <div class="p-4 pt-0 text-[10px] text-slate-600 leading-relaxed border-t border-slate-100 mt-1 space-y-3 bg-slate-50/50">
+                        <p><strong class="text-slate-800">Konsep Dasar:</strong><br>
+                        Akademi trading digital yang dirancang untuk membersihkan pemahaman industri dari doktrin cepat kaya, dan menggantinya dengan logika institusi, mitigasi risiko, dan psikologi investasi.</p>
+                        
+                        <p><strong class="text-slate-800">Mekanisme Edukasi:</strong></p>
+                        <ul class="list-disc pl-5 space-y-1.5">
+                            <li><strong>Modul Berbasis Level (Silabus):</strong> Materi dikunci dan harus dipelajari secara berurutan. Anda tidak bisa melompat ke Modul Analisa Teknikal tingkat lanjut sebelum lulus kuis Modul Manajemen Risiko & Modal Dasar.</li>
+                            <li><strong>Evaluasi Pemahaman (Kuis):</strong> Di akhir setiap materi akan ada ujian pilihan ganda berbasis studi kasus. Pengguna harus meraih nilai minimal 80% untuk membuka materi berikutnya. Lulus kuis juga menyumbang XP besar untuk akun Anda.</li>
+                            <li><strong>Kamus Industri (Glosarium):</strong> Pusat ensiklopedia mini untuk mendefinisikan seluruh istilah *slang* atau teknis finansial (seperti *Slippage, Spread, NFP, Hawkish*) ke dalam bahasa Indonesia yang sederhana.</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <!-- 9. Program Afiliasi & Kemitraan -->
+                <details class="group bg-white border border-slate-200 cursor-pointer rounded-none">
+                    <summary class="text-[11px] font-bold p-3.5 text-slate-800 hover:bg-slate-50 list-none flex justify-between items-center uppercase tracking-wide transition-colors">
+                        <div class="flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-slate-400"></i> Program Afiliasi & Kemitraan</div>
+                        <i data-lucide="chevron-down" class="w-4 h-4 group-open:rotate-180 transition-transform"></i>
+                    </summary>
+                    <div class="p-4 pt-0 text-[10px] text-slate-600 leading-relaxed border-t border-slate-100 mt-1 space-y-3 bg-slate-50/50">
+                        <p><strong class="text-slate-800">Konsep Dasar:</strong><br>
+                        Sistem penghargaan ekonomi berkelanjutan (Pasif Income) bagi Anda yang membagikan manfaat LEODRA ke komunitas atau rekan sejawat Anda.</p>
+                        
+                        <p><strong class="text-slate-800">Alur Kerja Kemitraan:</strong></p>
+                        <ol class="list-decimal pl-5 space-y-1.5">
+                            <li><strong>Aktivasi Link:</strong> Salin Link URL Afiliasi unik Anda di dasbor. Sebarkan melalui blog, sosial media, atau pesan instan.</li>
+                            <li><strong>Sistem Pelacakan (Cookie 30 Hari):</strong> Jika seseorang mengklik link Anda hari ini dan baru membuat akun LEODRA 3 minggu kemudian, sistem tetap akan mencatat orang tersebut sebagai referal di bawah jaringan Anda.</li>
+                            <li><strong>Konversi Komisi Berulang:</strong> Setiap kali referal Anda membayar biaya layanan (contoh: Biaya langganan analis Rp 150rb), Anda akan mendapat komisi 10% (Rp 15.000) <strong>secara terus-menerus selama orang tersebut berlangganan.</strong></li>
+                            <li><strong>Pencairan (Withdrawal):</strong> Saldo afiliasi diakumulasi setiap hari dan dapat dicairkan (Withdraw) ke rekening bank lokal Anda kapan saja selama memenuhi batas minimal penarikan.</li>
+                        </ol>
+                    </div>
+                </details>
+
+                <!-- 10. Syarat & Ketentuan Umum -->
+                <details class="group bg-white border border-slate-200 cursor-pointer rounded-none">
+                    <summary class="text-[11px] font-bold p-3.5 text-slate-800 hover:bg-slate-50 list-none flex justify-between items-center uppercase tracking-wide transition-colors">
+                        <div class="flex items-center gap-2"><i data-lucide="shield-alert" class="w-4 h-4 text-slate-400"></i> Syarat, Ketentuan & Kebijakan Risiko</div>
+                        <i data-lucide="chevron-down" class="w-4 h-4 group-open:rotate-180 transition-transform"></i>
+                    </summary>
+                    <div class="p-4 pt-0 text-[10px] text-slate-600 leading-relaxed border-t border-slate-100 mt-1 space-y-3 bg-slate-50/50">
+                        <p><strong class="text-slate-800">Deklarasi Kepatuhan (Disclaimer):</strong><br>
+                        Dengan menggunakan platform ini, pengguna menyatakan memahami secara penuh regulasi dan peringatan risiko berikut:</p>
+                        
+                        <ul class="list-disc pl-5 space-y-1.5">
+                            <li><strong>Risiko Ekstrem:</strong> Perdagangan berjangka (Forex, Index, Kripto, Komoditas) memiliki probabilitas risiko kehilangan seluruh dana margin akibat volatilitas pergerakan harga. Kinerja historis yang tertera bukan merupakan jaminan keuntungan di masa depan.</li>
+                            <li><strong>Batasan Tanggung Jawab:</strong> LEODRA bertindak murni sebagai Penyedia Layanan Perangkat Lunak (SaaS) dan penyaji data analitik. Kami bukan perusahaan pialang (Broker), manajer investasi, penasehat keuangan, maupun pengumpul dana publik (Deposit investasi). Segala keputusan transaksi murni berada di tangan pengguna.</li>
+                            <li><strong>Anti-Fraud & Pencucian Uang:</strong> LEODRA berhak menangguhkan, membekukan dana LeodraPay, atau menghapus akun pengguna secara permanen apabila terdeteksi aktivitas manipulasi data transaksi (Spoofing/Arbitrage) atau pelanggaran pencucian uang.</li>
+                            <li><strong>Hak Cipta Sinyal:</strong> Seluruh data intelektual berupa parameter sinyal analis dilarang keras untuk dijual-belikan, dipublikasi ulang, atau didistribusikan ke platform lain tanpa izin tertulis dari pihak LEODRA.</li>
+                        </ul>
+                    </div>
+                </details>
+            </div>
+
+            <!-- Panduan -->
+            <div class="mb-8 pt-4 border-t border-slate-200">
+                <a href="panduan.html" class="flex items-center justify-between bg-white p-4 border border-slate-200 shadow-sm hover:border-[#d4af37] transition-all group cursor-pointer relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-1 h-full bg-transparent group-hover:bg-[#d4af37] transition-colors"></div>
+                    <span class="text-xs font-bold text-gray-900 uppercase tracking-wider group-hover:text-[#9a7b16] transition-colors pl-2">Panduan</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4 text-slate-400 group-hover:text-[#9a7b16] group-hover:translate-x-1 transition-all"></i>
+                </a>
+            </div>
+
+            <!-- Pengaturan Bahasa -->
+            <div class="mb-8 pt-4 border-t border-slate-200">
+                <h2 class="text-xs font-bold text-gray-900 mb-3 uppercase tracking-wider border-b border-slate-100 pb-2">Bahasa</h2>
+                <div class="bg-white p-5 border border-slate-200 shadow-sm relative">
+                    <label class="block text-[10px] font-bold text-slate-500 mb-2 uppercase tracking-widest">Pilih Bahasa Preferensi</label>
+                    <div class="relative mb-4">
+                        <select id="language-select" class="form-input text-xs cursor-pointer appearance-none">
+                            <option value="id">Bahasa Indonesia</option>
+                            <option value="en">English (Inggris)</option>
+                            <option value="ms">Bahasa Melayu</option>
+                            <option value="zh">Mandarin (中文)</option>
+                            <option value="ja">Japanese (日本語)</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
+                            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <button onclick="saveLanguage()" class="bg-[#14213d] text-white text-[11px] font-bold px-6 py-2.5 hover:bg-[#1f335c] transition-all shadow-sm uppercase tracking-widest w-full sm:w-auto text-center">
+                        Simpan Bahasa
+                    </button>
+                </div>
+            </div>
+
+            <!-- Nilai Kami (Rating & Review) -->
+            <div class="mb-10 pt-4 border-t border-slate-200">
+                <h2 class="text-xs font-bold text-gray-900 mb-3 uppercase tracking-wider border-b border-slate-100 pb-2">Nilai Kami</h2>
+                
+                <div class="bg-white p-5 border border-slate-200 shadow-sm mb-6 relative">
+                    <div class="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-transparent via-[#d4af37] to-transparent"></div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-[10px] font-bold text-slate-500 mb-1.5 uppercase tracking-widest">Atas Nama</label>
+                        <input type="text" id="review-name" class="form-input text-xs" placeholder="Masukkan nama Anda...">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-[10px] font-bold text-slate-500 mb-1.5 uppercase tracking-widest">Bintang Penilaian</label>
+                        <div class="flex items-center gap-1.5" id="star-rating-container">
+                            <button type="button" class="star-btn text-slate-300 hover:text-yellow-400 transition-colors focus:outline-none" data-value="1">
+                                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            </button>
+                            <button type="button" class="star-btn text-slate-300 hover:text-yellow-400 transition-colors focus:outline-none" data-value="2">
+                                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            </button>
+                            <button type="button" class="star-btn text-slate-300 hover:text-yellow-400 transition-colors focus:outline-none" data-value="3">
+                                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            </button>
+                            <button type="button" class="star-btn text-slate-300 hover:text-yellow-400 transition-colors focus:outline-none" data-value="4">
+                                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            </button>
+                            <button type="button" class="star-btn text-slate-300 hover:text-yellow-400 transition-colors focus:outline-none" data-value="5">
+                                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            </button>
+                        </div>
+                        <input type="hidden" id="review-rating" value="0">
+                    </div>
+
+                    <div class="mb-5">
+                        <label class="block text-[10px] font-bold text-slate-500 mb-1.5 uppercase tracking-widest">Catatan / Ulasan</label>
+                        <textarea id="review-notes" rows="3" class="form-input text-xs resize-none" placeholder="Tuliskan pengalaman eksklusif Anda bersama kami..."></textarea>
+                    </div>
+
+                    <button onclick="submitReview()" class="bg-white text-[#d4af37] border border-[#d4af37] text-[11px] font-bold px-6 py-2.5 hover:bg-[#d4af37] hover:text-white transition-all shadow-sm uppercase tracking-widest w-full text-center flex justify-center items-center">
+                        Simpan Penilaian
+                    </button>
+                </div>
+
+                <div>
+                    <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Penilaian Terbaru</h3>
+                    <div id="reviews-list" class="space-y-4"></div>
+                </div>
+            </div>
+
+            <!-- Hapus Akun -->
+            <div class="pt-6 border-t border-red-100">
+                <h2 class="text-[11px] font-bold text-red-600 mb-1 uppercase tracking-wider">Zona Berbahaya</h2>
+                <p class="text-[10px] text-slate-500 mb-4">Tindakan ini akan menghapus akun beserta seluruh data secara permanen dan tidak dapat dibatalkan.</p>
+                <button class="px-4 py-2 border border-red-600 text-red-600 text-[10px] font-bold uppercase tracking-wider hover:bg-red-50 transition-colors">Hapus Akun Permanen</button>
+            </div>
+
+        </main>
+
+        <!-- ▼▼▼ FOOTER PROFESIONAL ▼▼▼ -->
+        <footer class="bg-[#0b1120] text-slate-400 mt-auto w-full border-t border-slate-800 relative z-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-12">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-8 md:gap-10 mb-10">
+                    <div class="col-span-1 sm:col-span-2 md:col-span-6 lg:col-span-5 text-center sm:text-left">
+                        <span class="font-light text-xl md:text-2xl tracking-widest text-white font-merriweather block mb-3 md:mb-4">LEODRA</span>
+                        <p class="text-xs leading-relaxed text-justify sm:text-left">
+                            Platform manajemen risiko dan analitik trading profesional. <br class="hidden lg:block mb-2">
+                            <strong class="text-slate-200">Keunggulan Eksklusif:</strong> Integrasi otomatis Backtest berbasis Excel (TF), presisi kustomisasi Take Profit/Risk Ratio dinamis, serta analitik probabilitas performa mendalam.
+                        </p>
+                    </div>
+
+                    <div class="col-span-1 md:col-span-4 lg:col-span-5 flex flex-col items-center sm:items-start md:pl-8 lg:pl-16 w-full">
+                        <h4 class="text-[10px] font-bold tracking-widest uppercase text-slate-500 mb-4 border-b border-slate-800 pb-2 w-full max-w-[200px] text-center sm:text-left">Menu Navigasi</h4>
+                        <div class="grid grid-cols-2 gap-x-4 md:gap-x-8 gap-y-3 text-[11px] font-bold tracking-wider uppercase text-slate-400 w-full max-w-[280px]">
+                            <a href="index.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Home</a>
+                            <a href="login.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Login</a>
+                            <a href="beranda.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Beranda Trader</a>
+                            <a href="berandaanalis.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Beranda Analis</a>
+                            <a href="edukasi.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Edukasi</a>
+                            <a href="topanalisdantrader.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Top Analis Dan Trader</a>
+                            <a href="investasi.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Investasi</a>
+                            <a href="backtest.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Backtest</a>
+                            <a href="langganan.html" class="hover:text-white transition-colors flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-slate-500"></i> Langganan</a>
+                            <a href="pengaturan.html" class="text-white flex items-center gap-1.5"><i data-lucide="chevron-right" class="w-3 h-3 text-white"></i> <span class="border-b border-white pb-0.5">Pengaturan</span></a>
+                        </div>
+                    </div>
+
+                    <div class="col-span-1 md:col-span-2 lg:col-span-2 flex flex-col items-center sm:items-start md:items-end w-full">
+                        <h4 class="text-[10px] font-bold tracking-widest uppercase text-slate-500 mb-4 border-b border-slate-800 pb-2 w-full max-w-[150px] md:max-w-[120px] text-center sm:text-left md:text-right">Terhubung</h4>
+                        <div class="flex flex-row md:flex-col items-center sm:items-start md:items-end gap-4 md:gap-3">
+                            <a href="#" class="flex items-center gap-2 hover:text-white transition-colors group">
+                                <span class="text-[11px] font-bold tracking-wider uppercase hidden md:block">Instagram</span>
+                                <i data-lucide="instagram" class="w-5 h-5 md:w-4 md:h-4 group-hover:scale-110"></i>
+                            </a>
+                            <a href="https://wa.me/6281234567890" target="_blank" class="flex items-center gap-2 hover:text-white transition-colors group">
+                                <span class="text-[11px] font-bold tracking-wider uppercase hidden md:block">Support WA</span>
+                                <i data-lucide="message-circle" class="w-5 h-5 md:w-4 md:h-4 group-hover:scale-110"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-800 pt-6 flex flex-col lg:flex-row justify-between items-center gap-4 md:gap-6 text-[10px] text-slate-500 text-center lg:text-left">
+                    <div class="max-w-4xl leading-relaxed">
+                        <strong class="text-slate-400">Peringatan Risiko:</strong> Trading pada instrumen keuangan membawa tingkat risiko tinggi. LEODRA adalah platform analitik dan penyedia layanan copytrade mandiri, bukan manajer investasi.
+                    </div>
+                    <div class="flex flex-col items-center lg:items-end gap-2 flex-shrink-0">
+                        <p>&copy; 2026 LEODRA Analytics. Hak Cipta Dilindungi.</p>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ▼▼▼ POP-UP MODALS UNTUK LEVEL STATUS (MINIMALIST & EXCLUSIVE) ▼▼▼ -->
+    
+    <!-- Modal Level Trader (Full Screen) -->
+    <div id="levelTraderModal" class="fixed inset-0 bg-[#FAFAFA] z-[100] hidden flex-col transition-transform duration-300 transform translate-x-full overflow-x-hidden overflow-y-auto">
+        <!-- Header dengan Panah Kembali -->
+        <div class="sticky top-0 bg-white border-b border-slate-100 px-6 py-5 flex items-center gap-5 z-20">
+            <button onclick="closeLevelModal('trader')" class="text-slate-400 hover:text-black transition-colors focus:outline-none group">
+                <i data-lucide="arrow-left" class="w-6 h-6 group-hover:-translate-x-1 transition-transform"></i>
+            </button>
+            <div>
+                <h2 class="text-sm font-bold text-slate-900 uppercase tracking-widest leading-none">Sistem Level Trader</h2>
+                <p class="text-[10px] text-slate-400 mt-1.5 uppercase tracking-wider font-medium">Pencapaian & Peringkat Copytrade</p>
+            </div>
+        </div>
+
+        <div class="max-w-4xl mx-auto w-full p-4 sm:p-8 pb-24 flex-grow">
+            
+            <!-- Current Status (Hero Card) -->
+            <div class="bg-white rounded-none border border-slate-100 p-8 sm:p-12 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-10 flex flex-col items-center text-center relative overflow-hidden">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="w-20 h-20 text-[#CD7F32] mb-6 drop-shadow-sm hover:scale-105 transition-transform duration-700">
+                    <path d="M12 3L4 20h16L12 3z"/>
+                </svg>
+                
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Pin Pangkat Saat Ini</p>
+                <h3 class="text-2xl sm:text-3xl font-light text-slate-900 uppercase tracking-widest mb-4">Bronze <span class="text-slate-300 font-light mx-2">|</span> Initiate</h3>
+                <p class="text-xs font-bold text-slate-900 tracking-widest uppercase mb-10">Level 1</p>
+
+                <div class="w-full max-w-md">
+                    <div class="flex justify-between items-end mb-4">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Progress Menuju Level 2</span>
+                        <span class="text-xs font-bold text-slate-900 tracking-wider">0 / 100 XP</span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-1 rounded-none overflow-hidden mb-5">
+                        <div class="bg-slate-900 h-full transition-all" style="width: 5%"></div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 leading-relaxed font-normal">
+                        Kumpulkan XP dengan menjaga konsistensi, menghindari <strong>drawdown</strong> besar, dan menyelesaikan misi harian.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Progression Path / Alur Kenaikan -->
+            <h3 class="text-xs font-bold text-slate-900 uppercase tracking-widest mb-6 pl-4 border-l-2 border-slate-900">Jalur Eksklusif (5 Pin)</h3>
+            
+            <div class="space-y-0">
+                <!-- Tier 1: Bronze (Initiate) -->
+                <div>
+                    <div class="bg-[#1C1917] rounded-none p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 sm:gap-8 shadow-lg hover:shadow-xl relative overflow-hidden group transition-all duration-500 hover:bg-[#231F1C]">
+                        <div class="shrink-0 group-hover:scale-110 transition-transform duration-700 ease-out text-[#CD7F32]">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="w-12 h-12 drop-shadow-md">
+                                <path d="M12 3L4 20h16L12 3z"/>
+                            </svg>
+                        </div>
+                        <div class="flex-grow text-center sm:text-left w-full">
+                            <h4 class="text-sm font-bold text-white uppercase tracking-widest mb-2">Pin Bronze <span class="text-white/30 font-light mx-2">|</span> Initiate</h4>
+                            <div class="flex justify-between items-end w-full border-t border-white/10 pt-4 mt-4">
+                                <span class="block text-[9px] font-bold text-white/50 uppercase tracking-widest">Syarat Level</span>
+                                <span class="text-base font-light text-white tracking-widest">1 - 20</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 px-2 sm:px-4">
+                        <p class="text-[10px] text-slate-500 font-light leading-relaxed mb-1.5"><strong class="font-semibold text-slate-700 uppercase tracking-widest">Filosofi Simbol:</strong> Simbol Delta merepresentasikan fondasi awal dan arah pergerakan yang terarah.</p>
+                        <p class="text-[11px] text-slate-800 font-medium italic">"Jangan terburu-buru. Lindungi modal Anda sebelum mencari keuntungan."</p>
+                    </div>
+                    <div class="w-full h-px bg-slate-200/80 my-8"></div>
+                </div>
+
+                <!-- Tier 2: Silver (Vanguard) -->
+                <div>
+                    <div class="bg-[#18181B] rounded-none p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 sm:gap-8 shadow-lg hover:shadow-xl relative overflow-hidden group transition-all duration-500 hover:bg-[#202024]">
+                        <div class="shrink-0 group-hover:scale-110 transition-transform duration-700 ease-out text-[#C0C0C0]">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="w-12 h-12 drop-shadow-md">
+                                <path d="M12 2L2 12l10 10 10-10L12 2z"/><path d="M12 2v20"/>
+                            </svg>
+                        </div>
+                        <div class="flex-grow text-center sm:text-left w-full">
+                            <h4 class="text-sm font-bold text-white uppercase tracking-widest mb-2">Pin Silver <span class="text-white/30 font-light mx-2">|</span> Vanguard</h4>
+                            <div class="flex justify-between items-end w-full border-t border-white/10 pt-4 mt-4">
+                                <span class="block text-[9px] font-bold text-white/50 uppercase tracking-widest">Syarat Level</span>
+                                <span class="text-base font-light text-white tracking-widest">21 - 50</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 px-2 sm:px-4">
+                        <p class="text-[10px] text-slate-500 font-light leading-relaxed mb-1.5"><strong class="font-semibold text-slate-700 uppercase tracking-widest">Filosofi Simbol:</strong> Garis sudut tajam yang menembus batas melambangkan kemampuan membaca momentum dan menunggangi tren dengan presisi.</p>
+                        <p class="text-[11px] text-slate-800 font-medium italic">"Disiplin yang kaku mengalahkan kecerdasan yang rapuh."</p>
+                    </div>
+                    <div class="w-full h-px bg-slate-200/80 my-8"></div>
+                </div>
+
+                <!-- Tier 3: Gold (Luminary) -->
+                <div>
+                    <div class="bg-[#1A1814] rounded-none p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 sm:gap-8 shadow-lg hover:shadow-xl relative overflow-hidden group transition-all duration-500 hover:bg-[#201D19]">
+                        <div class="shrink-0 group-hover:scale-110 transition-transform duration-700 ease-out text-[#D4AF37]">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="w-12 h-12 drop-shadow-md">
+                                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                            </svg>
+                        </div>
+                        <div class="flex-grow text-center sm:text-left w-full">
+                            <h4 class="text-sm font-bold text-white uppercase tracking-widest mb-2">Pin Gold <span class="text-white/30 font-light mx-2">|</span> Luminary</h4>
+                            <div class="flex justify-between items-end w-full border-t border-white/10 pt-4 mt-4">
+                                <span class="block text-[9px] font-bold text-white/50 uppercase tracking-widest">Syarat Level</span>
+                                <span class="text-base font-light text-white tracking-widest">51 - 90</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 px-2 sm:px-4">
+                        <p class="text-[10px] text-slate-500 font-light leading-relaxed mb-1.5"><strong class="font-semibold text-slate-700 uppercase tracking-widest">Filosofi Simbol:</strong> Struktur piramida berlapis melambangkan portofolio yang kokoh dan manajemen risiko yang diperhitungkan.</p>
+                        <p class="text-[11px] text-slate-800 font-medium italic">"Bukan seberapa sering Anda benar, tapi seberapa besar Anda untung saat Anda benar."</p>
+                    </div>
+                    <div class="w-full h-px bg-slate-200/80 my-8"></div>
+                </div>
+
+                <!-- Tier 4: Platinum (Apex) -->
+                <div>
+                    <div class="bg-[#0F172A] rounded-none p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 sm:gap-8 shadow-lg hover:shadow-xl relative overflow-hidden group transition-all duration-500 hover:bg-[#131C33]">
+                        <div class="shrink-0 group-hover:scale-110 transition-transform duration-700 ease-out text-[#E5E4E2]">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="w-12 h-12 drop-shadow-md">
+                                <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M4.93 19.07L19.07 4.93"/>
+                            </svg>
+                        </div>
+                        <div class="flex-grow text-center sm:text-left w-full">
+                            <h4 class="text-sm font-bold text-white uppercase tracking-widest mb-2">Pin Platinum <span class="text-white/30 font-light mx-2">|</span> Apex</h4>
+                            <div class="flex justify-between items-end w-full border-t border-white/10 pt-4 mt-4">
+                                <span class="block text-[9px] font-bold text-white/50 uppercase tracking-widest">Syarat Level</span>
+                                <span class="text-base font-light text-white tracking-widest">91 - 99</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 px-2 sm:px-4">
+                        <p class="text-[10px] text-slate-500 font-light leading-relaxed mb-1.5"><strong class="font-semibold text-slate-700 uppercase tracking-widest">Filosofi Simbol:</strong> Simbol intan yang memancar merepresentasikan ketahanan mental baja dan eksekusi mekanis tanpa keraguan.</p>
+                        <p class="text-[11px] text-slate-800 font-medium italic">"Trading bukan tentang emosi, ini murni tentang probabilitas dan eksekusi matematis."</p>
+                    </div>
+                    <div class="w-full h-px bg-slate-200/80 my-8"></div>
+                </div>
+
+                <!-- Tier 5: Vantablack (Zenith) -->
+                <div>
+                    <div class="bg-[#000000] border border-[#1A1A1A] rounded-none p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 sm:gap-8 shadow-2xl relative overflow-hidden group transition-all duration-500 hover:bg-[#0A0A0A]">
+                        <div class="absolute -right-10 -top-10 opacity-[0.03] pointer-events-none">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" class="w-64 h-64 text-white">
+                                <polygon points="12 2 22 8 22 16 12 22 2 16 2 8 12 2"/><circle cx="12" cy="12" r="4"/><path d="M12 2v6M22 8l-5 3M22 16l-5-3M12 22v-6M2 16l5-3M2 8l5 3"/>
+                            </svg>
+                        </div>
+                        <div class="shrink-0 group-hover:scale-110 transition-transform duration-700 ease-out text-[#D4AF37] relative z-10">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="w-14 h-14 drop-shadow-[0_0_12px_rgba(212,175,55,0.3)]">
+                                <polygon points="12 2 22 8 22 16 12 22 2 16 2 8 12 2"/><circle cx="12" cy="12" r="4"/><path d="M12 2v6M22 8l-5 3M22 16l-5-3M12 22v-6M2 16l5-3M2 8l5 3"/>
+                            </svg>
+                        </div>
+                        <div class="flex-grow text-center sm:text-left w-full relative z-10">
+                            <h4 class="text-sm font-bold text-white uppercase tracking-widest mb-2">Pin Vantablack <span class="text-white/30 font-light mx-2">|</span> Zenith</h4>
+                            <div class="flex justify-between items-end w-full border-t border-white/10 pt-4 mt-4">
+                                <span class="block text-[9px] font-bold text-white/50 uppercase tracking-widest">Syarat Level</span>
+                                <span class="text-base font-light text-white tracking-widest">100+ (Unlimited)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 px-2 sm:px-4">
+                        <p class="text-[10px] text-slate-500 font-light leading-relaxed mb-1.5"><strong class="font-semibold text-slate-700 uppercase tracking-widest">Filosofi Simbol:</strong> Vektor kristal abstrak melambangkan ekuilibrium absolut—keseimbangan sempurna antara risiko, psikologi, dan profitabilitas jangka panjang.</p>
+                        <p class="text-[11px] text-slate-800 font-medium italic">"Anda tidak lagi mengejar pasar. Anda membiarkan pasar mendatangi Anda."</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-12 text-center pb-8 border-t border-slate-200/50 pt-8">
+                <p class="text-[10px] uppercase tracking-[0.25em] text-[#4A3728] font-semibold">Fokus &mdash; Disiplin &mdash; Komitmen &mdash; Konsisten &mdash; Persistent</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Level Analis (Full Screen) -->
+    <div id="levelAnalisModal" class="fixed inset-0 bg-[#FAFAFA] z-[100] hidden flex-col transition-transform duration-300 transform translate-x-full overflow-x-hidden overflow-y-auto">
+        <!-- Header dengan Panah Kembali -->
+        <div class="sticky top-0 bg-white border-b border-slate-100 px-6 py-5 flex items-center gap-5 z-20">
+            <button onclick="closeLevelModal('analis')" class="text-slate-400 hover:text-black transition-colors focus:outline-none group">
+                <i data-lucide="arrow-left" class="w-6 h-6 group-hover:-translate-x-1 transition-transform"></i>
+            </button>
+            <div>
+                <h2 class="text-sm font-bold text-slate-900 uppercase tracking-widest leading-none">Sistem Level Analis</h2>
+                <p class="text-[10px] text-slate-400 mt-1.5 uppercase tracking-wider font-medium">Peringkat Berdasarkan Akurasi Sinyal</p>
+            </div>
+        </div>
+
+        <div class="max-w-4xl mx-auto w-full p-4 sm:p-8 pb-24 flex-grow">
+            
+            <!-- Current Status (Hero Card) -->
+            <div class="bg-white rounded-none border border-slate-100 p-8 sm:p-12 shadow-[0_8px_30px_rgb(0,0,0,0.04)] mb-10 flex flex-col items-center text-center relative overflow-hidden">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="w-20 h-20 text-[#CD7F32] mb-6 drop-shadow-sm hover:scale-105 transition-transform duration-700">
+                    <path d="M12 3L4 20h16L12 3z"/>
+                </svg>
+                
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Pin Pangkat Saat Ini</p>
+                <h3 class="text-2xl sm:text-3xl font-light text-slate-900 uppercase tracking-widest mb-4">Bronze <span class="text-slate-300 font-light mx-2">|</span> Observer</h3>
+                <p class="text-xs font-bold text-slate-900 tracking-widest uppercase mb-10">Akurasi: 0%</p>
+
+                <div class="w-full max-w-md">
+                    <h4 class="text-xs font-bold text-slate-900 mb-3 flex items-center justify-center gap-2 uppercase tracking-widest">Cara Naik Pangkat</h4>
+                    <p class="text-[11px] text-slate-500 leading-relaxed font-normal">
+                        Pangkat Analis murni dikendalikan oleh algoritma berdasarkan <strong>Win Rate (Akurasi)</strong> dari sinyal yang diterbitkan. Semakin tinggi presisi, semakin tinggi status Pin Anda.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Progression Path / Alur Kenaikan -->
+            <h3 class="text-xs font-bold text-slate-900 uppercase tracking-widest mb-6 pl-4 border-l-2 border-slate-900">Jalur Eksklusif (5 Pin)</h3>
+            
+            <div class="space-y-0">
+                <!-- Tier 1: Bronze (Observer) -->
+                <div>
+                    <div class="bg-[#1C1917] rounded-none p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 sm:gap-8 shadow-lg hover:shadow-xl relative overflow-hidden group transition-all duration-500 hover:bg-[#231F1C]">
+                        <div class="shrink-0 group-hover:scale-110 transition-transform duration-700 ease-out text-[#CD7F32]">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="w-12 h-12 drop-shadow-md">
+                                <path d="M12 3L4 20h16L12 3z"/>
+                            </svg>
+                        </div>
+                        <div class="flex-grow text-center sm:text-left w-full">
+                            <h4 class="text-sm font-bold text-white uppercase tracking-widest mb-2">Pin Bronze <span class="text-white/30 font-light mx-2">|</span> Observer</h4>
+                            <div class="flex justify-between items-end w-full border-t border-white/10 pt-4 mt-4">
+                                <span class="block text-[9px] font-bold text-white/50 uppercase tracking-widest">Syarat Akurasi</span>
+                                <span class="text-base font-light text-white tracking-widest">&lt; 60%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 px-2 sm:px-4">
+                        <p class="text-[10px] text-slate-500 font-light leading-relaxed mb-1.5"><strong class="font-semibold text-slate-700 uppercase tracking-widest">Filosofi Simbol:</strong> Simbol delta dasar merepresentasikan pengamatan awal dan pembentukan kerangka analisa teknikal.</p>
+                        <p class="text-[11px] text-slate-800 font-medium italic">"Pasar selalu benar. Beradaptasilah saat harga bergerak melawan analisa Anda."</p>
+                    </div>
+                    <div class="w-full h-px bg-slate-200/80 my-8"></div>
+                </div>
+
+                <!-- Tier 2: Silver (Strategist) -->
+                <div>
+                    <div class="bg-[#18181B] rounded-none p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 sm:gap-8 shadow-lg hover:shadow-xl relative overflow-hidden group transition-all duration-500 hover:bg-[#202024]">
+                        <div class="shrink-0 group-hover:scale-110 transition-transform duration-700 ease-out text-[#C0C0C0]">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="w-12 h-12 drop-shadow-md">
+                                <path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10"/><circle cx="12" cy="12" r="4"/>
+                            </svg>
+                        </div>
+                        <div class="flex-grow text-center sm:text-left w-full">
+                            <h4 class="text-sm font-bold text-white uppercase tracking-widest mb-2">Pin Silver <span class="text-white/30 font-light mx-2">|</span> Strategist</h4>
+                            <div class="flex justify-between items-end w-full border-t border-white/10 pt-4 mt-4">
+                                <span class="block text-[9px] font-bold text-white/50 uppercase tracking-widest">Syarat Akurasi</span>
+                                <span class="text-base font-light text-white tracking-widest">60% - 70%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 px-2 sm:px-4">
+                        <p class="text-[10px] text-slate-500 font-light leading-relaxed mb-1.5"><strong class="font-semibold text-slate-700 uppercase tracking-widest">Filosofi Simbol:</strong> Lingkaran target melambangkan fokus dan kemampuan memetakan zona probabilitas dengan akurasi terukur.</p>
+                        <p class="text-[11px] text-slate-800 font-medium italic">"Satu rencana perdagangan yang matang jauh lebih berharga dari puluhan tebakan acak."</p>
+                    </div>
+                    <div class="w-full h-px bg-slate-200/80 my-8"></div>
+                </div>
+
+                <!-- Tier 3: Gold (Visionary) -->
+                <div>
+                    <div class="bg-[#1A1814] rounded-none p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 sm:gap-8 shadow-lg hover:shadow-xl relative overflow-hidden group transition-all duration-500 hover:bg-[#201D19]">
+                        <div class="shrink-0 group-hover:scale-110 transition-transform duration-700 ease-out text-[#D4AF37]">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="w-12 h-12 drop-shadow-md">
+                                <path d="M2 12c0 0 4-8 10-8s10 8 10 8-4 8-10 8-10-8-10-8z"/><circle cx="12" cy="12" r="4"/>
+                            </svg>
+                        </div>
+                        <div class="flex-grow text-center sm:text-left w-full">
+                            <h4 class="text-sm font-bold text-white uppercase tracking-widest mb-2">Pin Gold <span class="text-white/30 font-light mx-2">|</span> Visionary</h4>
+                            <div class="flex justify-between items-end w-full border-t border-white/10 pt-4 mt-4">
+                                <span class="block text-[9px] font-bold text-white/50 uppercase tracking-widest">Syarat Akurasi</span>
+                                <span class="text-base font-light text-white tracking-widest">71% - 80%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 px-2 sm:px-4">
+                        <p class="text-[10px] text-slate-500 font-light leading-relaxed mb-1.5"><strong class="font-semibold text-slate-700 uppercase tracking-widest">Filosofi Simbol:</strong> Garis persimpangan yang terpusat merepresentasikan ketajaman merangkai data makro dan teknikal menjadi satu visi yang jelas.</p>
+                        <p class="text-[11px] text-slate-800 font-medium italic">"Tugas Anda bukan memprediksi masa depan secara mutlak, melainkan mengelola skenario probabilitas terbaik."</p>
+                    </div>
+                    <div class="w-full h-px bg-slate-200/80 my-8"></div>
+                </div>
+
+                <!-- Tier 4: Platinum (Oracle) -->
+                <div>
+                    <div class="bg-[#0F172A] rounded-none p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 sm:gap-8 shadow-lg hover:shadow-xl relative overflow-hidden group transition-all duration-500 hover:bg-[#131C33]">
+                        <div class="shrink-0 group-hover:scale-110 transition-transform duration-700 ease-out text-[#E5E4E2]">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="w-12 h-12 drop-shadow-md">
+                                <polygon points="12 2 22 8 22 16 12 22 2 16 2 8 12 2"/><path d="M12 2v20M2 8l10 6 10-6M2 16l10-6 10 6"/>
+                            </svg>
+                        </div>
+                        <div class="flex-grow text-center sm:text-left w-full">
+                            <h4 class="text-sm font-bold text-white uppercase tracking-widest mb-2">Pin Platinum <span class="text-white/30 font-light mx-2">|</span> Oracle</h4>
+                            <div class="flex justify-between items-end w-full border-t border-white/10 pt-4 mt-4">
+                                <span class="block text-[9px] font-bold text-white/50 uppercase tracking-widest">Syarat Akurasi</span>
+                                <span class="text-base font-light text-white tracking-widest">81% - 90%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 px-2 sm:px-4">
+                        <p class="text-[10px] text-slate-500 font-light leading-relaxed mb-1.5"><strong class="font-semibold text-slate-700 uppercase tracking-widest">Filosofi Simbol:</strong> Struktur geometris presisi melambangkan sistem kuantitatif elit yang tidak mudah dipatahkan oleh volatilitas pasar.</p>
+                        <p class="text-[11px] text-slate-800 font-medium italic">"Biarkan data obyektif yang berbicara, singkirkan bias dan asumsi personal Anda."</p>
+                    </div>
+                    <div class="w-full h-px bg-slate-200/80 my-8"></div>
+                </div>
+
+                <!-- Tier 5: Vantablack (Prime) -->
+                <div>
+                    <div class="bg-[#000000] border border-[#111111] rounded-none p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 sm:gap-8 shadow-2xl relative overflow-hidden group transition-all duration-500 hover:bg-[#0A0A0A]">
+                        <div class="absolute -right-10 -top-10 opacity-[0.03] pointer-events-none">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" class="w-64 h-64 text-white">
+                                <circle cx="12" cy="12" r="10"/><path d="M12 2L12 22M2 12L22 12M5 5L19 19M19 5L5 19"/>
+                            </svg>
+                        </div>
+                        <div class="shrink-0 group-hover:scale-110 transition-transform duration-700 ease-out text-[#D4AF37] relative z-10">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" class="w-14 h-14 drop-shadow-[0_0_12px_rgba(212,175,55,0.3)]">
+                                <circle cx="12" cy="12" r="10"/><path d="M12 2L12 22M2 12L22 12M5 5L19 19M19 5L5 19"/>
+                            </svg>
+                        </div>
+                        <div class="flex-grow text-center sm:text-left w-full relative z-10">
+                            <h4 class="text-sm font-bold text-white uppercase tracking-widest mb-2">Pin Vantablack <span class="text-white/30 font-light mx-2">|</span> Prime</h4>
+                            <div class="flex justify-between items-end w-full border-t border-white/10 pt-4 mt-4">
+                                <span class="block text-[9px] font-bold text-white/50 uppercase tracking-widest">Syarat Akurasi</span>
+                                <span class="text-base font-light text-white tracking-widest">&gt; 90%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 px-2 sm:px-4">
+                        <p class="text-[10px] text-slate-500 font-light leading-relaxed mb-1.5"><strong class="font-semibold text-slate-700 uppercase tracking-widest">Filosofi Simbol:</strong> Vektor ekuilibrium melambangkan pandangan komprehensif tingkat institusi, memprediksi narasi sebelum pasar merespons.</p>
+                        <p class="text-[11px] text-slate-800 font-medium italic">"Akurasi adalah hasil dari dedikasi mutlak. Analisa Anda adalah kompas bagi para pelaku pasar."</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-12 text-center pb-8 border-t border-slate-200/50 pt-8">
+                <p class="text-[10px] uppercase tracking-[0.25em] text-[#4A3728] font-semibold">Fokus &mdash; Disiplin &mdash; Komitmen &mdash; Konsisten &mdash; Persistent</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ▼▼▼ LOGIKA JAVASCRIPT GABUNGAN ▼▼▼ -->
+    <script>
+        // Init Event Listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            // Init Icons Lucide
+            if(window.lucide) window.lucide.createIcons();
+            
+            // Panggil Header Time dan Setup Sinkronisasi User Data (Terpusat)
+            updateHeaderTime();
+            setInterval(updateHeaderTime, 1000);
+            loadUserData();
+            loadLanguage();
+            initStarRating();
+            loadReviews();
+        });
+
+        // ---------------- JS HEADER & SIDEBAR LOGIC ----------------
+        
+        // Waktu & Tanggal
+        function updateHeaderTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).replace(/\./g, ':');
+            const dateStr = now.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+            const elClock = document.getElementById("headerRealTimeClock"); if (elClock) elClock.textContent = timeStr;
+            const elDate = document.getElementById("headerRealTimeDate"); if (elDate) elDate.textContent = dateStr;
+        }
+
+        // Toggle Mobile Menu
+        window.toggleMenu = function() {
+            const m = document.getElementById('mobile-menu');
+            const iconMenu = document.getElementById('icon-menu');
+            const iconClose = document.getElementById('icon-close');
+            
+            if(m) { 
+                m.classList.toggle('translate-x-full'); 
+                const isOpen = !m.classList.contains('translate-x-full');
+                
+                // Atur agar body tidak bisa di-scroll saat menu terbuka
+                document.body.style.overflow = isOpen ? 'hidden' : 'auto'; 
+                
+                // Logika Animasi Tombol Hamburger to Cross
+                if(isOpen) {
+                    if(iconMenu) { iconMenu.classList.remove('scale-100', 'rotate-0', 'opacity-100'); iconMenu.classList.add('scale-0', 'rotate-90', 'opacity-0'); }
+                    if(iconClose) { iconClose.classList.remove('scale-0', '-rotate-90', 'opacity-0'); iconClose.classList.add('scale-100', 'rotate-0', 'opacity-100'); }
+                } else {
+                    if(iconClose) { iconClose.classList.remove('scale-100', 'rotate-0', 'opacity-100'); iconClose.classList.add('scale-0', '-rotate-90', 'opacity-0'); }
+                    if(iconMenu) { iconMenu.classList.remove('scale-0', 'rotate-90', 'opacity-0'); iconMenu.classList.add('scale-100', 'rotate-0', 'opacity-100'); }
+                }
+            }
+        }
+
+        // Toggle Desktop Sidebar
+        window.toggleSidebarCollapse = function() {
+            const sidebar = document.getElementById('desktop-sidebar');
+            const wrapper = document.getElementById('main-wrapper');
+            if(sidebar) {
+                sidebar.classList.toggle('is-collapsed');
+                if (sidebar.classList.contains('is-collapsed')) {
+                    if(wrapper) {
+                        wrapper.classList.remove('md:ml-64', 'md:w-[calc(100%-16rem)]'); 
+                        wrapper.classList.add('md:ml-[5.5rem]', 'md:w-[calc(100%-5.5rem)]');
+                    }
+                } else {
+                    if(wrapper) {
+                        wrapper.classList.add('md:ml-64', 'md:w-[calc(100%-16rem)]'); 
+                        wrapper.classList.remove('md:ml-[5.5rem]', 'md:w-[calc(100%-5.5rem)]');
+                    }
+                }
+            }
+        }
+
+        // Load Data Akun
+        function loadUserData() {
+            const userStr = localStorage.getItem("user");
+            const mobileAvatar = document.getElementById('mobile-user-avatar');
+            const desktopAvatar = document.getElementById('desktop-user-avatar');
+            const desktopUser = document.getElementById('desktop-user-info');
+            const mobileUserName = document.getElementById('mobile-user-name');
+            const mobileUserEmail = document.getElementById('mobile-user-email');
+            const mobileTime = document.getElementById('mobile-user-time');
+            
+            // Elemen pengaturan profil sinkron
+            const settingAvatar = document.getElementById('setting-user-avatar');
+            const settingName = document.getElementById('setting-user-name');
+            const settingEmail = document.getElementById('setting-user-email');
+            
+            if(userStr) {
+                try {
+                    const u = JSON.parse(userStr); 
+                    const name = u.name || u.email || "User"; 
+                    const email = u.email || "";
+                    let regTime = u.timestamp || "Aktif";
+                    
+                    if(desktopUser) desktopUser.innerHTML = name;
+                    if(mobileUserName) mobileUserName.textContent = name;
+                    if(mobileUserEmail) mobileUserEmail.textContent = email;
+                    if(mobileTime) mobileTime.textContent = regTime;
+                    
+                    if(settingName) settingName.textContent = name;
+                    if(settingEmail) settingEmail.textContent = email;
+                    
+                    const avatarUrl = u.picture || u.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0f172a&color=fff&bold=true`;
+                    if(mobileAvatar) mobileAvatar.src = avatarUrl;
+                    if(desktopAvatar) desktopAvatar.src = avatarUrl;
+                    if(settingAvatar) settingAvatar.src = avatarUrl;
+                    
+                } catch(e){}
+            } else {
+                if(desktopUser) { desktopUser.textContent = "Mode Tamu"; desktopUser.className = "text-sm font-light tracking-wide text-gray-900 leading-tight font-merriweather"; }
+                if(mobileUserName) mobileUserName.textContent = "Guest";
+                if(mobileUserEmail) mobileUserEmail.textContent = "Belum login";
+                if(mobileAvatar) mobileAvatar.src = `https://ui-avatars.com/api/?name=Guest&background=0f172a&color=fff&bold=true`;
+                if(desktopAvatar) desktopAvatar.src = `https://ui-avatars.com/api/?name=Guest&background=0f172a&color=fff&bold=true`;
+                
+                if(settingName) settingName.textContent = "Guest";
+                if(settingEmail) settingEmail.textContent = "Belum login";
+                if(settingAvatar) settingAvatar.src = `https://ui-avatars.com/api/?name=Guest&background=0f172a&color=fff&bold=true`;
+            }
+        }
+
+        window.logout = function() {
+            if(confirm("Keluar dari sesi ini?")) { 
+                localStorage.removeItem("user"); 
+                localStorage.removeItem("token"); 
+                window.location.href='login.html'; 
+            }
+        }
+
+        // ---------------- JS MODAL LEVEL STATUS (DIPERBARUI) ----------------
+        window.openLevelModal = function(type) {
+            const modalId = type === 'trader' ? 'levelTraderModal' : 'levelAnalisModal';
+            const modal = document.getElementById(modalId);
+            if(modal) {
+                // Tampilkan container
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                
+                // Mencegah body di bawahnya ter-scroll
+                document.body.style.overflow = 'hidden';
+                
+                // Memaksa browser merekam state (agar animasi slide masuk jalan)
+                void modal.offsetWidth; 
+                
+                // Animasi geser masuk
+                modal.classList.remove('translate-x-full');
+                modal.classList.add('translate-x-0');
+                
+                if(window.lucide) window.lucide.createIcons();
+            }
+        }
+
+        window.closeLevelModal = function(type) {
+            const modalId = type === 'trader' ? 'levelTraderModal' : 'levelAnalisModal';
+            const modal = document.getElementById(modalId);
+            if(modal) {
+                // Animasi geser keluar
+                modal.classList.remove('translate-x-0');
+                modal.classList.add('translate-x-full');
+                
+                // Kembalikan fungsi scroll pada layar utama
+                document.body.style.overflow = 'auto';
+                
+                // Sembunyikan total setelah animasi selesai
+                setTimeout(() => { 
+                    modal.classList.add('hidden'); 
+                    modal.classList.remove('flex'); 
+                }, 300);
+            }
+        }
+
+        // ---------------- JS PENGATURAN BAHASA LOGIC ----------------
+        function loadLanguage() {
+            const savedLang = localStorage.getItem('leodra_language') || 'id'; // Default Bahasa Indonesia
+            const langSelect = document.getElementById('language-select');
+            if(langSelect) {
+                langSelect.value = savedLang;
+            }
+        }
+
+        window.saveLanguage = function() {
+            const langSelect = document.getElementById('language-select');
+            if(langSelect) {
+                localStorage.setItem('leodra_language', langSelect.value);
+                alert('Preferensi bahasa berhasil disimpan!');
+            }
+        }
+
+        // ---------------- JS NILAI KAMI (RATING) LOGIC ----------------
+        
+        function initStarRating() {
+            const starBtns = document.querySelectorAll('.star-btn');
+            starBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const value = parseInt(btn.getAttribute('data-value'));
+                    const ratingInput = document.getElementById('review-rating');
+                    if(ratingInput) ratingInput.value = value;
+                    
+                    starBtns.forEach(b => {
+                        const bVal = parseInt(b.getAttribute('data-value'));
+                        if(bVal <= value) {
+                            b.classList.remove('text-slate-300');
+                            b.classList.add('text-[#d4af37]');
+                        } else {
+                            b.classList.add('text-slate-300');
+                            b.classList.remove('text-[#d4af37]');
+                        }
+                    });
+                });
+            });
+        }
+
+        window.submitReview = function() {
+            const nameEl = document.getElementById('review-name');
+            const notesEl = document.getElementById('review-notes');
+            const ratingEl = document.getElementById('review-rating');
+
+            if(!nameEl || !notesEl || !ratingEl) return;
+
+            const name = nameEl.value.trim();
+            const notes = notesEl.value.trim();
+            const rating = parseInt(ratingEl.value);
+
+            if(!name || !notes || rating === 0) {
+                alert("Mohon lengkapi Nama, Catatan, dan pilih Bintang Penilaian terlebih dahulu.");
+                return;
+            }
+
+            const newReview = { name: name, notes: notes, rating: rating, date: new Date().toISOString() };
+            const storedReviews = JSON.parse(localStorage.getItem('leodra_reviews') || '[]');
+            storedReviews.unshift(newReview); 
+            localStorage.setItem('leodra_reviews', JSON.stringify(storedReviews));
+
+            nameEl.value = '';
+            notesEl.value = '';
+            ratingEl.value = '0';
+            
+            document.querySelectorAll('.star-btn').forEach(b => {
+                b.classList.add('text-slate-300');
+                b.classList.remove('text-[#d4af37]');
+            });
+
+            loadReviews();
+        }
+
+        function loadReviews() {
+            const reviewsList = document.getElementById('reviews-list');
+            if(!reviewsList) return;
+
+            const storedReviews = JSON.parse(localStorage.getItem('leodra_reviews') || '[]');
+            reviewsList.innerHTML = '';
+            
+            if(storedReviews.length === 0) {
+                reviewsList.innerHTML = '<p class="text-[10px] text-slate-400 italic bg-white p-4 border border-slate-100 text-center">Belum ada penilaian tersimpan.</p>';
+                return;
+            }
+
+            storedReviews.forEach((rev, index) => {
+                let starsHtml = '';
+                for(let i=1; i<=5; i++) {
+                    const colorClass = i <= rev.rating ? 'text-[#d4af37]' : 'text-slate-200';
+                    starsHtml += `<svg class="w-3.5 h-3.5 ${colorClass} fill-current" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
+                }
+
+                const wrapperEl = document.createElement('div');
+                wrapperEl.className = 'flex flex-col items-center';
+                
+                wrapperEl.innerHTML = `
+                    <div class="w-full bg-white border border-[#d4af37]/40 p-4 rounded-none shadow-sm relative overflow-hidden group hover:border-[#d4af37] transition-colors">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-[#d4af37]"></div>
+                        <div class="pl-2">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="text-[11px] font-bold uppercase tracking-widest text-[#9a7b16]">${rev.name}</h4>
+                                <div class="flex items-center gap-0.5">${starsHtml}</div>
+                            </div>
+                            <p class="text-xs text-[#8a6e1c] font-medium leading-relaxed font-serif italic relative">
+                                <span class="text-xl leading-none absolute -top-1.5 -left-1 text-[#d4af37]/30">"</span>
+                                <span class="pl-3">${rev.notes}</span>
+                                <span class="text-xl leading-none text-[#d4af37]/30 absolute -bottom-2 ml-1">"</span>
+                            </p>
+                        </div>
+                    </div>
+                    <button onclick="deleteReview(${index})" class="mt-2 text-[10px] text-red-400 hover:text-red-600 font-bold tracking-widest uppercase transition-colors border-b border-transparent hover:border-red-600 pb-0.5 cursor-pointer">
+                        Hapus Penilaian
+                    </button>
+                `;
+                reviewsList.appendChild(wrapperEl);
+            });
+        }
+
+        window.deleteReview = function(index) {
+            if(confirm('Apakah Anda yakin ingin menghapus penilaian ini?')) {
+                const storedReviews = JSON.parse(localStorage.getItem('leodra_reviews') || '[]');
+                storedReviews.splice(index, 1); 
+                localStorage.setItem('leodra_reviews', JSON.stringify(storedReviews));
+                loadReviews(); 
+            }
+        }
+    </script>
+</body>
+</html>
